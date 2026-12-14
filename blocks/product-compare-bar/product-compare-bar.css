@@ -1,0 +1,86 @@
+.product-compare-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background-color: var(--color-neutral-50);
+  border-top: 1px solid var(--color-neutral-300);
+  box-shadow: 0 -2px 8px rgb(0 0 0 / 8%);
+  padding: var(--spacing-xsmall) var(--spacing-small);
+}
+
+.product-compare-bar.product-compare-bar--empty {
+  display: none;
+}
+
+.product-compare-bar .product-compare-bar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-small);
+  max-width: var(--max-content-width, 1200px);
+  margin: 0 auto;
+}
+
+.product-compare-bar .product-compare-bar__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-small);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+}
+
+.product-compare-bar .product-compare-bar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xxsmall);
+  padding: var(--spacing-xxsmall) var(--spacing-xsmall);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--shape-border-radius-2);
+  background-color: var(--background-color);
+  max-width: 16rem;
+}
+
+.product-compare-bar .product-compare-bar__thumb {
+  object-fit: cover;
+  border-radius: var(--shape-border-radius-1);
+  flex-shrink: 0;
+}
+
+.product-compare-bar .product-compare-bar__name {
+  font-size: var(--body-font-size-s);
+  color: var(--color-neutral-700);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.product-compare-bar .product-compare-bar__remove {
+  border: none;
+  background: transparent;
+  color: var(--color-neutral-600);
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0 var(--spacing-xxsmall);
+}
+
+.product-compare-bar .product-compare-bar__remove:hover {
+  color: var(--color-neutral-900);
+}
+
+.product-compare-bar .product-compare-bar__actions {
+  flex-shrink: 0;
+}
+
+.product-compare-bar .product-compare-bar__compare {
+  display: inline-block;
+  text-decoration: none;
+}

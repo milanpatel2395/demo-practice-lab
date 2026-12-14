@@ -28,6 +28,15 @@ export default async function decorate(block) {
 
   const config = readBlockConfig(block);
   const pageSize = parseInt(config.pagesize, 10) || 9;
+  // Must match the order-approval threshold in Commerce; nothing here keeps the two in sync.
+  const approvalThresholdRaw = config['approval-threshold'];
+  const parsedApprovalThreshold = parseInt(
+    String(approvalThresholdRaw ?? '').replace(/[^\d]/g, ''),
+    10,
+  );
+  const approvalThreshold = Number.isFinite(parsedApprovalThreshold) && parsedApprovalThreshold > 0
+    ? parsedApprovalThreshold
+    : 500;
 
   const fragment = document.createRange()
     .createContextualFragment(`
@@ -198,6 +207,25 @@ export default async function decorate(block) {
           actionsWrapper.appendChild(addToCartBtn);
           actionsWrapper.appendChild($wishlistToggle);
 
+          const $addToCompare = document.createElement('div');
+          $addToCompare.classList.add('product-discovery-product-actions__add-to-compare');
+          UI.render(Button, {
+            children: 'Add to compare',
+            variant: 'tertiary',
+            onClick: () => {
+              const { product } = ctx;
+              const payload = {
+                sku: product.sku,
+                name: product.name || product.sku,
+                image: product.images?.[0]?.url || '',
+              };
+              // eslint-disable-next-line no-console
+              console.log('compare/products', payload);
+              events.emit('compare/products', payload);
+            },
+          })($addToCompare);
+          actionsWrapper.appendChild($addToCompare);
+
           // Conditionally load and render Requisition List Button
           try {
             const { initializeRequisitionList } = await import('./requisition-list.js');
@@ -213,6 +241,13 @@ export default async function decorate(block) {
           }
 
           ctx.replaceWith(actionsWrapper);
+        },
+        Header: (ctx) => {
+          const el = document.createElement('div');
+          el.className = 'approval-disclaimer';
+          el.setAttribute('role', 'note');
+          el.textContent = `Orders over $${approvalThreshold} are reviewed and manually approved before they ship.`;
+          ctx.appendChild(el);
         },
       },
     })($productList),

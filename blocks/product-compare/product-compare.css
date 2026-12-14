@@ -1,0 +1,36 @@
+.product-compare .product-compare__table-wrapper {
+  padding: var(--spacing-small);
+  overflow-x: auto;
+}
+
+.product-compare .product-compare__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size-s);
+  color: var(--color-neutral-700);
+}
+
+.product-compare .product-compare__table th,
+.product-compare .product-compare__table td {
+  border: 1px solid var(--color-neutral-300);
+  padding: var(--spacing-xsmall) var(--spacing-small);
+  vertical-align: top;
+  text-align: left;
+}
+
+.product-compare .product-compare__table thead th {
+  background-color: var(--color-neutral-100);
+  font-weight: 600;
+}
+
+.product-compare .product-compare__table tbody th {
+  background-color: var(--color-neutral-50);
+  font-weight: 600;
+  width: 8rem;
+}
+
+.product-compare .product-compare__not-found {
+  color: var(--color-neutral-500);
+  font-style: italic;
+}
