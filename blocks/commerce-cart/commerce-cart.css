@@ -11,6 +11,25 @@
   display: none;
 }
 
+.cart__delivery-estimate {
+  box-sizing: border-box;
+  min-height: 3.25rem;
+  margin-bottom: var(--spacing-small);
+  padding: var(--spacing-xsmall) var(--spacing-small);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--shape-border-radius-2);
+  background-color: var(--color-neutral-50);
+}
+
+.cart__delivery-estimate-text {
+  margin: 0;
+  font: var(--type-body-2-default-font);
+  letter-spacing: var(--type-body-2-default-letter-spacing);
+  color: var(--color-neutral-700);
+}
+
 .cart__wrapper {
   display: flex;
   flex-direction: column;

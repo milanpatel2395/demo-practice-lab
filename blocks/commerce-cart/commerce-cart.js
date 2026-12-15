@@ -57,6 +57,7 @@ export default async function decorate(block) {
     'checkout-url': checkoutURL = '',
     'enable-updating-product': enableUpdatingProduct = 'false',
     'undo-remove-item': undo = 'false',
+    'delivery-lead-days': deliveryLeadDays = '5',
   } = readBlockConfig(block);
 
   const placeholders = await fetchPlaceholders();
@@ -73,6 +74,9 @@ export default async function decorate(block) {
   // Layout
   const fragment = document.createRange().createContextualFragment(`
     <div class="cart__notification"></div>
+    <div class="cart__delivery-estimate" role="status" aria-live="polite">
+      <p class="cart__delivery-estimate-text"></p>
+    </div>
     <div class="cart__wrapper">
       <div class="cart__left-column">
         <div class="cart__list"></div>
@@ -88,6 +92,7 @@ export default async function decorate(block) {
 
   const $wrapper = fragment.querySelector('.cart__wrapper');
   const $notification = fragment.querySelector('.cart__notification');
+  const $deliveryEstimateText = fragment.querySelector('.cart__delivery-estimate-text');
   const $list = fragment.querySelector('.cart__list');
   const $summary = fragment.querySelector('.cart__order-summary');
   const $emptyCart = fragment.querySelector('.cart__empty-cart');
@@ -99,6 +104,63 @@ export default async function decorate(block) {
 
   // Wishlist variables
   const routeToWishlist = rootLink('/wishlist');
+
+  const baseDeliveryLeadDays = Math.max(1, parseInt(deliveryLeadDays, 10) || 5);
+
+  /**
+   * @param {Date} start
+   * @param {number} businessDays
+   * @returns {Date}
+   */
+  function addBusinessDays(start, businessDays) {
+    const date = new Date(start);
+    let added = 0;
+    while (added < businessDays) {
+      date.setDate(date.getDate() + 1);
+      const day = date.getDay();
+      if (day !== 0 && day !== 6) {
+        added += 1;
+      }
+    }
+    return date;
+  }
+
+  /** @param {object | null | undefined} cartData */
+  function getDeliveryLeadDays(cartData) {
+    const quantity = cartData?.totalQuantity || 0;
+    if (quantity < 1) {
+      return baseDeliveryLeadDays;
+    }
+    return baseDeliveryLeadDays + Math.min(3, Math.floor(quantity / 10));
+  }
+
+  /** @param {object | null | undefined} cartData */
+  function updateDeliveryEstimate(cartData) {
+    if (!$deliveryEstimateText) {
+      return;
+    }
+
+    const isEmpty = !cartData || cartData.totalQuantity < 1;
+    if (isEmpty) {
+      $deliveryEstimateText.textContent = placeholders?.Cart?.DeliveryEstimate?.Empty
+        || 'Add items to your cart to see an estimated delivery date.';
+      return;
+    }
+
+    const leadDays = getDeliveryLeadDays(cartData);
+    const estimatedDate = addBusinessDays(new Date(), leadDays);
+    const formattedDate = new Intl.DateTimeFormat(undefined, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+    }).format(estimatedDate);
+
+    const template = placeholders?.Cart?.DeliveryEstimate?.WithDate
+      || 'Estimated delivery by {date} ({days} business days from today).';
+    $deliveryEstimateText.textContent = template
+      .replace('{date}', formattedDate)
+      .replace('{days}', String(leadDays));
+  }
 
   // Toggle Empty Cart
   function toggleEmptyCart(_state) {
@@ -403,6 +465,7 @@ export default async function decorate(block) {
       renderRequestQuoteButton(requestQuoteContainer);
 
       toggleEmptyCart(isCartEmpty(cartData));
+      updateDeliveryEstimate(cartData);
 
       const isEmpty = !cartData || cartData.totalQuantity < 1;
       $giftOptions.style.display = isEmpty ? 'none' : '';
